@@ -78,7 +78,7 @@ To get admin access, add your Google email to `ADMIN_EMAILS` in `server/.env`, t
 |----------|-------------|
 | `API_URL` | Express API URL, e.g. `http://localhost:5000`. The browser calls `/api` on the client's own domain and Next.js forwards it here, so the API URL is never sent to the browser. |
 | `GOOGLE_CLIENT_ID` | The same Google client ID as the server |
-| `CURRENCY` | ISO currency code used to display prices (default `USD`) |
+| `CURRENCY` | ISO currency code used to display prices (default `ZAR`, shown as R) |
 
 ## API
 
@@ -103,6 +103,6 @@ Requests are authenticated with an httpOnly cookie or an `Authorization: Bearer 
 
 ## Deployment
 
-**Client → Vercel.** Import the repo into Vercel, set **Root Directory** to `client`, and add `API_URL`, `GOOGLE_CLIENT_ID` and `CURRENCY`. None of them use the `NEXT_PUBLIC_` prefix. Redeploy after changing them, because they are read at build time.
+**Client → Vercel.** Import the repo into Vercel, set **Root Directory** to `client`, and add `API_URL`, `GOOGLE_CLIENT_ID` and `CURRENCY` (`ZAR`). None of them use the `NEXT_PUBLIC_` prefix. Redeploy after changing them, because they are read at build time.
 
 **Server → any Node host** (Render, Railway, Fly.io, a VPS). Use root directory `server`, start command `npm start`, and set the server env vars with `NODE_ENV=production`. Set `CLIENT_URL` to your Vercel URL. Then add the Vercel URL to the Google OAuth authorised JavaScript origins.

@@ -39,9 +39,10 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 // Set once by <Providers> from the server-only CURRENCY env var (see app/layout.tsx).
-let currency = "USD";
+// Fixed en-ZA locale so server and browser render the same text: R 1 249,50
+let currency = "ZAR";
 export const setCurrency = (c: string) => {
   currency = c;
 };
 export const formatPrice = (n: number) =>
-  new Intl.NumberFormat(undefined, { style: "currency", currency }).format(n);
+  new Intl.NumberFormat("en-ZA", { style: "currency", currency, currencyDisplay: "narrowSymbol" }).format(n);
