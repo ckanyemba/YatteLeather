@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+/* Colours taken from the Yatte Leather logo. */
+:root {
+  --background: #fbf8f3; /* cream */
+  --foreground: #1f1410; /* espresso */
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-espresso: #1f1410;
+  --color-saddle: #8b5a2b;
+  --color-saddle-dark: #6e4520;
+  --color-saddle-light: #c79a6b;
+  --color-cream: #fbf8f3;
+  --color-parchment: #f1e8dc;
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-cormorant);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+.btn {
+  @apply inline-flex items-center justify-center rounded-md bg-espresso px-5 py-2.5 text-sm font-medium text-cream transition hover:bg-saddle disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+.btn-outline {
+  @apply inline-flex items-center justify-center rounded-md border border-espresso/20 px-4 py-2 text-sm font-medium transition hover:border-espresso;
+}
+
+.input {
+  @apply w-full rounded-md border border-espresso/20 bg-white px-3 py-2 text-sm outline-none focus:border-saddle;
+}
