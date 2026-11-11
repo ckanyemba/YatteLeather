@@ -34,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <Providers
           googleClientId={process.env.GOOGLE_CLIENT_ID || ""}
-          currency={process.env.CURRENCY || "USD"}
+          currency={process.env.CURRENCY || "ZAR"}
         >
           <Navbar />
           <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
