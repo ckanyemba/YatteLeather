@@ -1,6 +1,6 @@
 # YatteLeather
 
-An online clothing store.
+An online store for handcrafted leather goods: bags, jackets, wallets, belts, shoes and accessories.
 
 | Part | Stack | Folder |
 |------|-------|--------|
@@ -9,7 +9,7 @@ An online clothing store.
 
 ## Features
 
-- Product catalogue with categories (men, women, kids, accessories), search, sorting and pagination
+- Product catalogue with categories (bags, jackets, wallets, belts, shoes, accessories), search, sorting and pagination
 - Product pages with image gallery, size and colour selection
 - Cart saved in the browser (localStorage)
 - Sign in with Google. No passwords are stored.
@@ -26,6 +26,7 @@ There is no payment step. Orders are created as `pending`, and an admin marks th
 3. **Google OAuth Client ID**: Google Cloud Console → APIs & Services → Credentials → *Create OAuth client ID* → *Web application*.
    Add these **Authorised JavaScript origins**: `http://localhost:3000` and your Vercel URL.
 4. **Cloudinary account**: cloud name, API key and API secret from the dashboard
+5. **Unsplash Access Key** (only for the sample data): create a free app at [unsplash.com/oauth/applications](https://unsplash.com/oauth/applications)
 
 ## Run locally
 
@@ -34,15 +35,23 @@ There is no payment step. Orders are created as `pending`, and an admin marks th
 cd server
 cp .env.example .env        # fill in the values
 npm install
-npm run seed                # optional: adds sample products
+npm run seed                # optional: adds sample products with Unsplash photos
 npm run dev                 # http://localhost:5000
 
 # 2. Client (in a second terminal)
 cd client
-cp .env.example .env.local  # set NEXT_PUBLIC_API_URL and NEXT_PUBLIC_GOOGLE_CLIENT_ID
+cp .env.example .env.local  # set API_URL and GOOGLE_CLIENT_ID
 npm install
 npm run dev                 # http://localhost:3000
 ```
+
+## Sample data and Unsplash photos
+
+`npm run seed` adds 12 sample leather products. For each one it searches the Unsplash API (for example "leather biker jacket") and stores two photos. The photos are hotlinked from `images.unsplash.com`, and each product page shows the photographer credit, as the [Unsplash API guidelines](https://unsplash.com/documentation#guidelines--crediting) require.
+
+Running the seed again keeps the photos it already found. Run `npm run seed -- --refresh-images` to fetch new ones. The free Unsplash tier allows 50 requests an hour, and a full run uses about 36.
+
+Images that an admin uploads go to Cloudinary as before. Unsplash photos are never deleted from Cloudinary, because they aren't stored there.
 
 To get admin access, add your Google email to `ADMIN_EMAILS` in `server/.env`, then sign in. The **Admin** link appears in the navbar.
 
@@ -54,21 +63,22 @@ To get admin access, add your Google email to `ADMIN_EMAILS` in `server/.env`, t
 |----------|-------------|
 | `PORT` | API port (default 5000) |
 | `NODE_ENV` | Set to `production` when deployed. This makes cookies cross-site and secure. |
-| `CLIENT_URL` | Allowed client origins, comma-separated, e.g. `http://localhost:3000,https://kingswear.vercel.app` |
+| `CLIENT_URL` | Allowed client origins, comma-separated, e.g. `http://localhost:3000,https://yatte-leather.vercel.app` |
 | `MONGODB_URI` | MongoDB connection string |
 | `JWT_SECRET` | A long random string |
 | `GOOGLE_CLIENT_ID` | Google OAuth client ID |
 | `ADMIN_EMAILS` | Google emails that get the admin role, comma-separated |
 | `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Cloudinary credentials |
 | `CLOUDINARY_FOLDER` | Cloudinary folder for uploads (default `YatteLeather`) |
+| `UNSPLASH_ACCESS_KEY` | Unsplash API key, used only by `npm run seed` |
 
 **client/.env.local**
 
 | Variable | Description |
 |----------|-------------|
-| `NEXT_PUBLIC_API_URL` | API base URL, e.g. `http://localhost:5000` |
-| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | The same Google client ID as the server |
-| `NEXT_PUBLIC_CURRENCY` | ISO currency code used to display prices (default `USD`) |
+| `API_URL` | Express API URL, e.g. `http://localhost:5000`. The browser calls `/api` on the client's own domain and Next.js forwards it here, so the API URL is never sent to the browser. |
+| `GOOGLE_CLIENT_ID` | The same Google client ID as the server |
+| `CURRENCY` | ISO currency code used to display prices (default `USD`) |
 
 ## API
 
@@ -93,8 +103,6 @@ Requests are authenticated with an httpOnly cookie or an `Authorization: Bearer 
 
 ## Deployment
 
-**Client → Vercel.** Import the repo into Vercel, set **Root Directory** to `client`, and add the three `NEXT_PUBLIC_*` environment variables.
+**Client → Vercel.** Import the repo into Vercel, set **Root Directory** to `client`, and add `API_URL`, `GOOGLE_CLIENT_ID` and `CURRENCY`. None of them use the `NEXT_PUBLIC_` prefix. Redeploy after changing them, because they are read at build time.
 
 **Server → any Node host** (Render, Railway, Fly.io, a VPS). Use root directory `server`, start command `npm start`, and set the server env vars with `NODE_ENV=production`. Set `CLIENT_URL` to your Vercel URL. Then add the Vercel URL to the Google OAuth authorised JavaScript origins.
-# YatteLeather
-# YatteLeather
