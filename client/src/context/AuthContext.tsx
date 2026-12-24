@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { googleLogout } from "@react-oauth/google";
-import { api, tokenStore } from "@/lib/api";
+import { api, ApiError, tokenStore } from "@/lib/api";
 import type { User } from "@/lib/types";
 
 type AuthState = {
@@ -21,7 +21,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     api<{ user: User }>("/auth/me")
       .then((d) => setUser(d.user))
-      .catch(() => tokenStore.set(null))
+      .catch((e) => {
+        // Only drop the saved login if the API rejected it, not on an outage or network error.
+        if (e instanceof ApiError && e.status === 401) tokenStore.set(null);
+      })
       .finally(() => setLoading(false));
   }, []);
 

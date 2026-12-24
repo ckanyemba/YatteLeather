@@ -45,6 +45,15 @@ npm install
 npm run dev                 # http://localhost:3000
 ```
 
+## Tests
+
+```bash
+cd server
+npm test
+```
+
+The API tests run against a temporary in-memory MongoDB and a fake Cloudinary, and ignore `server/.env`, so they never touch real data. The first run downloads a MongoDB binary.
+
 ## Sample data and Unsplash photos
 
 `npm run seed` adds 12 sample leather products. For each one it searches the Unsplash API (for example "leather biker jacket") and stores two photos. The photos are hotlinked from `images.unsplash.com`, and each product page shows the photographer credit, as the [Unsplash API guidelines](https://unsplash.com/documentation#guidelines--crediting) require.

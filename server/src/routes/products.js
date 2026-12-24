@@ -81,15 +81,16 @@ router.put(
     if (!product) return res.status(404).json({ message: "Product not found" });
 
     const fields = pickProductFields(req.body);
-    // Remove Cloudinary images that were dropped from the product.
+    let removedIds = [];
     if (fields.images) {
       const keep = new Set(fields.images.map((i) => i.publicId));
-      const removed = product.images.filter((i) => !keep.has(i.publicId));
-      await Promise.allSettled(removed.map((i) => destroyImage(i.publicId)));
+      removedIds = product.images.map((i) => i.publicId).filter((id) => !keep.has(id));
     }
     Object.assign(product, fields);
     if (req.body.slug) product.slug = slugify(req.body.slug);
     await product.save();
+    // Only after a successful save, so a rejected edit never deletes images still in use.
+    await Promise.allSettled(removedIds.map((id) => destroyImage(id)));
     res.json(product);
   })
 );
