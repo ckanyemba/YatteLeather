@@ -2,8 +2,8 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import ProductCard from "@/components/ProductCard";
-import { CATEGORY_SLUGS } from "@/lib/categories";
+import ProductGrid from "@/components/ProductGrid";
+import { CATEGORIES } from "@/lib/categories";
 import { useApi } from "@/lib/useApi";
 import type { ProductList } from "@/lib/types";
 
@@ -34,46 +34,65 @@ export default function ShopView() {
 
   return (
     <div>
-      <div className="mb-6 flex flex-wrap items-end gap-3">
-        <h1 className="mr-auto text-2xl font-semibold capitalize">{category || "All products"}</h1>
+      <h1 className="page-title">{CATEGORIES.find((c) => c.slug === category)?.label ?? "All products"}</h1>
+
+      <nav aria-label="Categories" className="-mx-5 mt-6 flex gap-2 overflow-x-auto px-5 pb-2 sm:mx-0 sm:flex-wrap sm:px-0">
+        {[{ slug: "", label: "All" }, ...CATEGORIES].map((c) => (
+          <button
+            key={c.slug}
+            onClick={() => update({ category: c.slug })}
+            aria-current={c.slug === category ? "page" : undefined}
+            className={`min-h-10 shrink-0 rounded-md px-4 text-sm font-medium transition-colors ${c.slug === category ? "bg-espresso text-cream" : "bg-parchment hover:bg-sand"}`}
+          >
+            {c.label}
+          </button>
+        ))}
+      </nav>
+
+      <div className="mb-8 mt-4 flex flex-wrap items-center gap-3">
+        <p className="order-last w-full text-sm text-espresso/70 sm:order-none sm:mr-auto sm:w-auto" aria-live="polite">
+          {data && `${data.total} ${data.total === 1 ? "product" : "products"}`}
+        </p>
         <form
+          role="search"
+          className="min-w-0 flex-1 sm:flex-none"
           onSubmit={(e) => {
             e.preventDefault();
             update({ q });
           }}
         >
-          <input className="input w-56" placeholder="Search…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input
+            type="search"
+            aria-label="Search products"
+            className="input sm:w-60"
+            placeholder="Search products"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+          />
         </form>
-        <select className="input w-auto" value={category} onChange={(e) => update({ category: e.target.value })}>
-          <option value="">All categories</option>
-          {(data?.categories ?? CATEGORY_SLUGS).map((c) => (
-            <option key={c} value={c} className="capitalize">
-              {c}
-            </option>
-          ))}
-        </select>
-        <select className="input w-auto" value={sort} onChange={(e) => update({ sort: e.target.value })}>
+        <select
+          aria-label="Sort by"
+          className="input w-auto"
+          value={sort}
+          onChange={(e) => update({ sort: e.target.value })}
+        >
           <option value="newest">Newest</option>
           <option value="price">Price: low to high</option>
           <option value="-price">Price: high to low</option>
         </select>
       </div>
 
-      {loading && <p className="text-gray-500">Loading…</p>}
-      {error && <p className="text-red-600">{error}</p>}
-      {data && data.items.length === 0 && <p className="text-gray-500">No products found.</p>}
-
-      <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4">
-        {data?.items.map((p) => <ProductCard key={p._id} product={p} />)}
-      </div>
+      <ProductGrid data={data} loading={loading} error={error} empty="No products match. Try another category or search." />
 
       {data && data.pages > 1 && (
-        <div className="mt-8 flex justify-center gap-2">
+        <div className="mt-12 flex justify-center gap-2">
           {Array.from({ length: data.pages }, (_, i) => i + 1).map((n) => (
             <button
               key={n}
               onClick={() => update({ page: String(n) })}
-              className={`h-9 w-9 rounded-md border text-sm ${n === page ? "border-espresso bg-espresso text-cream" : "border-espresso/20"}`}
+              aria-label={`Page ${n}`}
+              aria-current={n === page ? "page" : undefined}
+              className={`h-11 w-11 rounded-md border text-sm ${n === page ? "border-espresso bg-espresso text-cream" : "border-espresso/20"}`}
             >
               {n}
             </button>

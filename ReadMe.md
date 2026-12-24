@@ -5,10 +5,11 @@ An online store for handcrafted leather goods: bags, jackets, wallets, belts, sh
 | Part | Stack | Folder |
 |------|-------|--------|
 | API server | Node.js, Express, MongoDB (Mongoose), Google sign-in, Cloudinary image uploads | [`server/`](server) |
-| Web client | Next.js 16 (App Router, Tailwind CSS), deploys to Vercel | [`client/`](client) |
+| Web client | Next.js 16 (App Router, Tailwind CSS, Three.js), deploys to Vercel | [`client/`](client) |
 
 ## Features
 
+- Interactive 3D belt on the home page (Three.js), with a still image where WebGL is unavailable
 - Product catalogue with categories (bags, jackets, wallets, belts, shoes, accessories), search, sorting and pagination
 - Product pages with image gallery, size and colour selection
 - Cart saved in the browser (localStorage)

@@ -19,13 +19,13 @@ function Admin() {
   const [tab, setTab] = useState<"products" | "orders">("products");
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-semibold">Admin</h1>
+      <h1 className="mb-4 page-title">Admin</h1>
       <div className="mb-6 flex gap-2">
         {(["products", "orders"] as const).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={`rounded-md px-4 py-2 text-sm capitalize ${tab === t ? "bg-black text-white" : "border border-black/20"}`}
+            className={`rounded-md px-4 py-2 text-sm capitalize ${tab === t ? "bg-espresso text-cream" : "border border-espresso/25"}`}
           >
             {t}
           </button>
@@ -67,11 +67,11 @@ function Products() {
       <button className="btn mb-4" onClick={() => setEditing("new")}>
         + New product
       </button>
-      {loading && <p className="text-gray-500">Loading…</p>}
-      {error && <p className="text-red-600">{error}</p>}
+      {loading && <p className="text-espresso/70">Loading…</p>}
+      {error && <p className="text-red-700">{error}</p>}
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-black/10 text-gray-500">
+          <thead className="border-b border-espresso/15 text-espresso/70">
             <tr>
               <th className="py-2">Name</th>
               <th>Category</th>
@@ -83,7 +83,7 @@ function Products() {
           </thead>
           <tbody>
             {data?.items.map((p) => (
-              <tr key={p._id} className="border-b border-black/5">
+              <tr key={p._id} className="border-b border-espresso/10">
                 <td className="py-2 font-medium">{p.name}</td>
                 <td className="capitalize">{p.category}</td>
                 <td>{formatPrice(p.price)}</td>
@@ -93,7 +93,7 @@ function Products() {
                   <button className="underline" onClick={() => setEditing(p)}>
                     Edit
                   </button>
-                  <button className="text-red-600 underline" onClick={() => remove(p)}>
+                  <button className="text-red-700 underline" onClick={() => remove(p)}>
                     Delete
                   </button>
                 </td>
@@ -125,11 +125,11 @@ function Orders() {
 
   return (
     <div className="overflow-x-auto">
-      {loading && <p className="text-gray-500">Loading…</p>}
-      {error && <p className="text-red-600">{error}</p>}
-      {data?.length === 0 && <p className="text-gray-500">No orders yet.</p>}
+      {loading && <p className="text-espresso/70">Loading…</p>}
+      {error && <p className="text-red-700">{error}</p>}
+      {data?.length === 0 && <p className="text-espresso/70">No orders yet.</p>}
       <table className="w-full text-left text-sm">
-        <thead className="border-b border-black/10 text-gray-500">
+        <thead className="border-b border-espresso/15 text-espresso/70">
           <tr>
             <th className="py-2">Order</th>
             <th>Customer</th>
@@ -141,11 +141,11 @@ function Orders() {
         </thead>
         <tbody>
           {data?.map((o) => (
-            <tr key={o._id} className="border-b border-black/5 align-top">
+            <tr key={o._id} className="border-b border-espresso/10 align-top">
               <td className="py-2 font-medium">#{o._id.slice(-6).toUpperCase()}</td>
               <td>
                 {typeof o.user === "object" ? o.user.name : ""}
-                <div className="text-xs text-gray-500">
+                <div className="text-xs text-espresso/70">
                   {o.shippingAddress.city}, {o.shippingAddress.country}
                 </div>
               </td>

@@ -3,30 +3,38 @@ import Link from "next/link";
 import { formatPrice } from "@/lib/api";
 import type { Product } from "@/lib/types";
 
+const SIZES = "(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 300px";
+
 export default function ProductCard({ product }: { product: Product }) {
-  const img = product.images[0]?.url;
+  const [front, back] = product.images;
+  const soldOut = product.stock === 0;
   return (
     <Link href={`/product/${product.slug}`} className="group block">
-      <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-parchment">
-        {img ? (
-          <Image
-            src={img}
-            alt={product.name}
-            fill
-            sizes="(max-width: 640px) 50vw, 25vw"
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
-          />
+      <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-parchment">
+        {front ? (
+          <Image src={front.url} alt={front.alt || product.name} fill sizes={SIZES} className="object-cover" />
         ) : (
-          <div className="flex h-full items-center justify-center text-sm text-gray-400">No image</div>
+          <div className="flex h-full items-center justify-center text-sm text-espresso/60">Photo coming soon</div>
         )}
-        {product.stock === 0 && (
-          <span className="absolute left-2 top-2 rounded bg-espresso px-2 py-1 text-xs text-white">Sold out</span>
+        {back && (
+          <Image
+            src={back.url}
+            alt=""
+            fill
+            sizes={SIZES}
+            className="object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+          />
+        )}
+        {soldOut && (
+          <span className="absolute left-3 top-3 rounded bg-espresso px-2.5 py-1 text-xs font-medium text-cream">
+            Sold out
+          </span>
         )}
       </div>
-      <div className="mt-2">
-        <h3 className="text-sm font-medium">{product.name}</h3>
-        <p className="text-sm text-gray-600">{formatPrice(product.price)}</p>
-      </div>
+      <h3 className="mt-3 font-medium underline-offset-4 group-hover:underline">{product.name}</h3>
+      <p className={`mt-0.5 text-sm tabular-nums ${soldOut ? "text-espresso/60" : "text-espresso/80"}`}>
+        {formatPrice(product.price)}
+      </p>
     </Link>
   );
 }
