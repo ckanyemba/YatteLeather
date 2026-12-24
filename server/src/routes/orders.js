@@ -8,6 +8,26 @@ import { asyncHandler } from "../middleware/error.js";
 const router = Router();
 router.use(requireAuth);
 
+const releaseStock = (items) =>
+  Promise.all(items.map((it) => Product.updateOne({ _id: it.product }, { $inc: { stock: it.quantity } })));
+
+/** Take stock for every item, or for none. Returns the item that was short, or null on success. */
+async function reserveStock(items) {
+  const reserved = [];
+  for (const it of items) {
+    const r = await Product.updateOne(
+      { _id: it.product, stock: { $gte: it.quantity } },
+      { $inc: { stock: -it.quantity } }
+    );
+    if (r.modifiedCount !== 1) {
+      await releaseStock(reserved);
+      return it;
+    }
+    reserved.push(it);
+  }
+  return null;
+}
+
 /**
  * POST /api/orders  { items: [{ productId, quantity, size, color }], shippingAddress }
  * Prices are taken from the database, never from the client. Stock is decremented atomically.
@@ -41,29 +61,15 @@ router.post(
     }
 
     // Reserve stock; roll back if any item fails (concurrent purchase).
-    const reserved = [];
-    for (const it of orderItems) {
-      const r = await Product.updateOne(
-        { _id: it.product, stock: { $gte: it.quantity } },
-        { $inc: { stock: -it.quantity } }
-      );
-      if (r.modifiedCount !== 1) {
-        await Promise.all(
-          reserved.map((x) => Product.updateOne({ _id: x.product }, { $inc: { stock: x.quantity } }))
-        );
-        return res.status(409).json({ message: `${it.name} just sold out` });
-      }
-      reserved.push(it);
-    }
+    const short = await reserveStock(orderItems);
+    if (short) return res.status(409).json({ message: `${short.name} just sold out` });
 
     const total = Math.round(orderItems.reduce((s, it) => s + it.price * it.quantity, 0) * 100) / 100;
     try {
       const order = await Order.create({ user: req.user._id, items: orderItems, total, shippingAddress });
       res.status(201).json(order);
     } catch (err) {
-      await Promise.all(
-        reserved.map((x) => Product.updateOne({ _id: x.product }, { $inc: { stock: x.quantity } }))
-      );
+      await releaseStock(orderItems);
       throw err;
     }
   })
@@ -95,15 +101,36 @@ router.get(
   })
 );
 
+// Cancelling returns the items to stock; reopening a cancelled order takes them again.
 router.patch(
   "/:id/status",
   requireAdmin,
   asyncHandler(async (req, res) => {
     const { status } = req.body;
     if (!ORDER_STATUSES.includes(status)) return res.status(400).json({ message: "Invalid status" });
-    const order = await Order.findByIdAndUpdate(req.params.id, { status }, { new: true, runValidators: true });
+    const order = await Order.findById(req.params.id);
     if (!order) return res.status(404).json({ message: "Order not found" });
-    res.json(order);
+    if (order.status === status) return res.json(order);
+
+    const reopening = order.status === "cancelled";
+    if (reopening) {
+      const short = await reserveStock(order.items);
+      if (short)
+        return res.status(409).json({ message: `Not enough stock of ${short.name} to reopen this order` });
+    }
+
+    // Matching the old status means simultaneous updates can't move the stock twice.
+    const updated = await Order.findOneAndUpdate(
+      { _id: order._id, status: order.status },
+      { status },
+      { returnDocument: "after", runValidators: true }
+    );
+    if (!updated) {
+      if (reopening) await releaseStock(order.items);
+      return res.status(409).json({ message: "This order was just changed. Refresh and try again." });
+    }
+    if (status === "cancelled") await releaseStock(order.items);
+    res.json(updated);
   })
 );
 
