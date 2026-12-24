@@ -44,9 +44,9 @@ function Checkout() {
   if (order)
     return (
       <div className="py-16 text-center">
-        <h1 className="text-2xl font-semibold">Thank you! 🎉</h1>
-        <p className="mt-2 text-gray-600">
-          Order #{order._id.slice(-6).toUpperCase()} placed — total {formatPrice(order.total)}.
+        <h1 className="page-title">Thank you for your order</h1>
+        <p className="mt-2 text-espresso/70">
+          Order #{order._id.slice(-6).toUpperCase()} is placed. Total: {formatPrice(order.total)}.
         </p>
         <Link href="/orders" className="btn mt-6">
           View my orders
@@ -56,7 +56,7 @@ function Checkout() {
 
   if (items.length === 0)
     return (
-      <p className="py-10 text-center text-gray-600">
+      <p className="py-10 text-center text-espresso/70">
         Your cart is empty.{" "}
         <Link href="/shop" className="underline">
           Go shopping
@@ -88,7 +88,7 @@ function Checkout() {
   return (
     <form onSubmit={submit} className="grid gap-10 md:grid-cols-3">
       <div className="space-y-4 md:col-span-2">
-        <h1 className="text-2xl font-semibold">Shipping details</h1>
+        <h1 className="page-title">Shipping details</h1>
         <div className="grid gap-4 sm:grid-cols-2">
           {fields.map((f) => (
             <label key={f.name} className={f.name.startsWith("line") ? "sm:col-span-2" : ""}>
@@ -103,8 +103,8 @@ function Checkout() {
           ))}
         </div>
       </div>
-      <aside className="h-fit space-y-3 rounded-lg border border-black/10 p-6">
-        <h2 className="font-semibold">Order summary</h2>
+      <aside className="panel h-fit space-y-3">
+        <h2 className="text-2xl">Order summary</h2>
         {items.map((i) => (
           <div key={`${i.productId}${i.size}${i.color}`} className="flex justify-between text-sm">
             <span>
@@ -113,15 +113,15 @@ function Checkout() {
             <span>{formatPrice(i.price * i.quantity)}</span>
           </div>
         ))}
-        <div className="flex justify-between border-t border-black/10 pt-3 font-semibold">
+        <div className="flex justify-between border-t border-espresso/15 pt-3 font-semibold">
           <span>Total</span>
           <span>{formatPrice(subtotal)}</span>
         </div>
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-red-700">{error}</p>}
         <button className="btn w-full" disabled={submitting}>
           {submitting ? "Placing order…" : "Place order"}
         </button>
-        <p className="text-xs text-gray-500">Payment is collected on delivery / confirmed by the store.</p>
+        <p className="text-xs text-espresso/70">Payment is collected on delivery / confirmed by the store.</p>
       </aside>
     </form>
   );

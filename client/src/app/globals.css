@@ -15,25 +15,84 @@
   --color-saddle-light: #c79a6b;
   --color-cream: #fbf8f3;
   --color-parchment: #f1e8dc;
+  --color-sand: #e4d3bc;
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
   --font-serif: var(--font-cormorant);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+@layer base {
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-cormorant), Georgia, serif;
+    font-weight: 600;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-saddle);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
 }
 
-.btn {
-  @apply inline-flex items-center justify-center rounded-md bg-espresso px-5 py-2.5 text-sm font-medium text-cream transition hover:bg-saddle disabled:cursor-not-allowed disabled:opacity-50;
-}
+/* In the components layer so utilities (w-auto, bg-saddle…) can override them. */
+@layer components {
+  /* Content column with an escape hatch: children with .full-bleed span the window. */
+  .page-grid {
+    display: grid;
+    align-content: start;
+    grid-template-columns: [full-start] minmax(1.25rem, 1fr) [content-start] minmax(0, 76rem) [content-end] minmax(1.25rem, 1fr) [full-end];
+  }
+  .page-grid > * {
+    grid-column: content;
+    min-width: 0;
+  }
+  .page-grid > .full-bleed {
+    grid-column: full;
+  }
 
-.btn-outline {
-  @apply inline-flex items-center justify-center rounded-md border border-espresso/20 px-4 py-2 text-sm font-medium transition hover:border-espresso;
-}
+  .page-title {
+    @apply text-4xl sm:text-5xl;
+  }
 
-.input {
-  @apply w-full rounded-md border border-espresso/20 bg-white px-3 py-2 text-sm outline-none focus:border-saddle;
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center rounded-md bg-espresso px-6 py-2.5 text-sm font-medium text-cream transition-colors hover:bg-saddle-dark disabled:cursor-not-allowed disabled:bg-espresso/35;
+  }
+
+  .btn-outline {
+    @apply inline-flex min-h-11 items-center justify-center rounded-md border border-espresso/25 px-6 py-2.5 text-sm font-medium transition-colors hover:border-espresso;
+  }
+
+  .input {
+    @apply min-h-11 w-full rounded-md border border-espresso/25 bg-white px-3 py-2 text-base outline-none transition-colors focus:border-saddle focus:ring-2 focus:ring-saddle/25 sm:text-sm;
+  }
+
+  .panel {
+    @apply rounded-lg bg-parchment p-6;
+  }
+
+  .skeleton {
+    @apply animate-pulse rounded-md bg-parchment;
+  }
 }

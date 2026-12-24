@@ -125,19 +125,19 @@ export default function ProductForm({
       <Field label="Images (new uploads go to Cloudinary; sample photos are from Unsplash)">
         <div className="flex flex-wrap gap-3">
           {images.map((img) => (
-            <div key={img.publicId} className="relative h-28 w-20 overflow-hidden rounded bg-gray-100">
+            <div key={img.publicId} className="relative h-28 w-20 overflow-hidden rounded bg-parchment">
               <Image src={img.url} alt="" fill sizes="80px" className="object-cover" />
               <button
                 type="button"
                 onClick={() => setImages((prev) => prev.filter((i) => i.publicId !== img.publicId))}
-                className="absolute right-1 top-1 rounded-full bg-black/70 px-1.5 text-xs text-white"
+                className="absolute right-1 top-1 rounded-full bg-espresso/80 px-1.5 text-xs text-white"
                 aria-label="Remove image"
               >
                 ×
               </button>
             </div>
           ))}
-          <label className="flex h-28 w-20 cursor-pointer items-center justify-center rounded border border-dashed border-black/30 text-xs text-gray-500 hover:border-black">
+          <label className="flex h-28 w-20 cursor-pointer items-center justify-center rounded border border-dashed border-espresso/25 text-xs text-espresso/70 hover:border-espresso">
             {uploading ? "Uploading…" : "+ Add"}
             <input
               type="file"
@@ -154,7 +154,7 @@ export default function ProductForm({
         </div>
       </Field>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-red-700">{error}</p>}
       <div className="flex gap-3">
         <button className="btn" disabled={saving || uploading}>
           {saving ? "Saving…" : "Save product"}

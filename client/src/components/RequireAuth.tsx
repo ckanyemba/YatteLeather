@@ -10,10 +10,10 @@ export default function RequireAuth({
   admin?: boolean;
 }) {
   const { user, loading } = useAuth();
-  if (loading) return <p className="py-10 text-center text-gray-500">Loading…</p>;
+  if (loading) return <p className="py-10 text-center text-espresso/70">Loading…</p>;
   if (!user)
-    return <p className="py-10 text-center text-gray-600">Please sign in with Google (top right) to continue.</p>;
+    return <p className="py-10 text-center text-espresso/70">Please sign in with Google (top right) to continue.</p>;
   if (admin && user.role !== "admin")
-    return <p className="py-10 text-center text-gray-600">This page is for store admins only.</p>;
+    return <p className="py-10 text-center text-espresso/70">This page is for store admins only.</p>;
   return <>{children}</>;
 }
